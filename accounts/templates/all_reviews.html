@@ -1,0 +1,388 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Reviews - Student Study Portal</title>
+
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" />
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{% static 'css/main.css' %}" />
+  <style>
+    .bg-gradient-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .review-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.1) !important;
+    }
+    
+    .card {
+      border-radius: 15px;
+      overflow: hidden;
+    }
+    
+    .card-header {
+      border-bottom: none;
+    }
+    
+    .badge {
+      border-radius: 20px;
+      font-weight: 500;
+    }
+    
+    .pagination .page-link {
+      border-radius: 10px;
+      margin: 0 2px;
+      border: none;
+      color: #667eea;
+    }
+    
+    .pagination .page-item.active .page-link {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-color: #667eea;
+    }
+    
+    .pagination .page-link:hover {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    
+    .bg-gradient-dark {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    }
+    
+    footer a:hover {
+      color: #ffc107 !important;
+      transform: translateY(-2px);
+    }
+    
+    footer {
+      box-shadow: 0 -5px 15px rgba(0,0,0,0.1);
+    }
+    
+    footer img {
+      transition: transform 0.3s ease;
+    }
+    
+    footer img:hover {
+      transform: scale(1.1);
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-light custom-navbar">
+    <div class="container-fluid">
+      <a class="navbar-brand d-flex align-items-center" href="{% url 'main' %}">
+        <img src="{% static 'images/logo.jpeg' %}" alt="Logo" style="height: 40px; margin-right: 10px;" />
+        <span>Student Study Portal</span>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
+        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse justify-content-end" id="navbarSupportedContent">
+        <ul class="navbar-nav mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'main' %}">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'profile' %}">Profile</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active" href="{% url 'all-reviews' %}">Reviews</a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown"
+              aria-haspopup="true" aria-expanded="false">
+              Options
+            </a>
+            <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+              <a class="dropdown-item" href="{% url 'books' %}">Books</a>
+              <a class="dropdown-item" href="{% url 'wikipedia' %}">Wikipedia</a>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item" href="{% url 'dictionary' %}">Dictionary</a>
+              <a class="dropdown-item" href="{% url 'youtube' %}">YouTube</a>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item" href="{% url 'todo' %}">To-do</a>
+              <a class="dropdown-item" href="{% url 'homework' %}">Homework</a>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item" href="{% url 'notes' %}">Notes</a>
+              <a class="dropdown-item" href="{% url 'conversion' %}">Conversion</a>
+            </div>
+          </li>
+          {% if user.is_authenticated %}
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+            </li>
+          {% else %}
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'login' %}">Login</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'register' %}">Register</a>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Header -->
+  <div class="container text-center my-4">
+    <h2><i class="fas fa-star text-warning"></i> All Reviews</h2>
+    <p class="lead">See what students are saying about our portal</p>
+  </div>
+
+  <!-- Messages -->
+  {% if messages %}
+    <div class="container">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+
+
+  <!-- Statistics Section -->
+  <div class="container mb-5">
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <div class="card text-center border-0 shadow-lg" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+          <div class="card-body py-4">
+            <div class="mb-3">
+              <i class="fas fa-comments fa-3x text-white"></i>
+            </div>
+            <h2 class="card-title text-white font-weight-bold mb-1">{{ total_reviews }}</h2>
+            <p class="card-text text-white-50 mb-0">Total Reviews</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 mb-3">
+        <div class="card text-center border-0 shadow-lg" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+          <div class="card-body py-4">
+            <div class="mb-3">
+              <i class="fas fa-star fa-3x text-white"></i>
+            </div>
+            <h2 class="card-title text-white font-weight-bold mb-1">{{ average_rating }}/5</h2>
+            <p class="card-text text-white-50 mb-2">Average Rating</p>
+            <div class="text-warning">
+              {% for i in "12345" %}
+                {% if forloop.counter <= average_rating %}
+                  <i class="fas fa-star"></i>
+                {% else %}
+                  <i class="far fa-star"></i>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 mb-3">
+        <div class="card text-center border-0 shadow-lg" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+          <div class="card-body py-4">
+            <div class="mb-3">
+              <i class="fas fa-file-alt fa-3x text-white"></i>
+            </div>
+            <h2 class="card-title text-white font-weight-bold mb-1">{{ page_obj.paginator.num_pages }}</h2>
+            <p class="card-text text-white-50 mb-0">Pages</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rating Distribution -->
+  <div class="container mb-5">
+    <div class="card border-0 shadow-lg">
+      <div class="card-header bg-gradient-primary text-white text-center py-3">
+        <h5 class="mb-0"><i class="fas fa-chart-bar mr-2"></i> Rating Distribution</h5>
+      </div>
+      <div class="card-body p-4">
+        <div class="row">
+          {% for rating, count in rating_distribution.items %}
+            <div class="col-md-2 col-4 mb-3">
+              <div class="text-center p-3 rounded" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                <div class="text-warning mb-2">
+                  {% for i in "12345" %}
+                    {% if forloop.counter <= rating %}
+                      <i class="fas fa-star"></i>
+                    {% else %}
+                      <i class="far fa-star"></i>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+                <div class="font-weight-bold text-primary h4 mb-1">{{ count }}</div>
+                <small class="text-muted">reviews</small>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reviews List -->
+  <div class="container">
+    {% if page_obj %}
+      <div class="row">
+        {% for review in page_obj %}
+          <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 border-0 shadow-lg review-card" style="transition: transform 0.3s ease;">
+              <div class="card-header bg-gradient-primary text-white d-flex justify-content-between align-items-center py-3">
+                <h6 class="mb-0">
+                  <i class="fas fa-user-circle mr-2"></i> {{ review.user.username }}
+                </h6>
+                <div class="text-warning">
+                  {% for i in "12345" %}
+                    {% if forloop.counter <= review.rating %}
+                      <i class="fas fa-star"></i>
+                    {% else %}
+                      <i class="far fa-star"></i>
+                    {% endif %}
+                  {% endfor %}
+                  <span class="text-white-50 ml-2">({{ review.rating }}/5)</span>
+                </div>
+              </div>
+              <div class="card-body p-4">
+                <div class="mb-3">
+                  <p class="card-text text-muted" style="line-height: 1.6;">{{ review.comment }}</p>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                  <small class="text-muted">
+                    <i class="fas fa-calendar-alt mr-1"></i> {{ review.created_at|date:"M d, Y" }}
+                  </small>
+                  <div class="badge badge-primary px-3 py-2">
+                    <i class="fas fa-thumbs-up mr-1"></i> Review
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- Pagination -->
+      {% if page_obj.has_other_pages %}
+        <nav aria-label="Reviews pagination">
+          <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+              </li>
+            {% else %}
+              <li class="page-item disabled">
+                <span class="page-link">Previous</span>
+              </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+              {% if page_obj.number == num %}
+                <li class="page-item active">
+                  <span class="page-link">{{ num }}</span>
+                </li>
+              {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li class="page-item">
+                  <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+              {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+              </li>
+            {% else %}
+              <li class="page-item disabled">
+                <span class="page-link">Next</span>
+              </li>
+            {% endif %}
+          </ul>
+        </nav>
+      {% endif %}
+
+    {% else %}
+      <div class="text-center">
+        <div class="card border-0 shadow-lg" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+          <div class="card-body py-5">
+            <div class="mb-4">
+              <i class="fas fa-comments fa-4x text-muted"></i>
+            </div>
+            <h4 class="text-muted mb-3">No reviews yet</h4>
+            <p class="text-muted mb-4">Be the first to share your experience with our Student Study Portal!</p>
+            <a href="{% url 'main' %}" class="btn btn-primary px-4 py-2" style="border-radius: 25px;">
+              <i class="fas fa-home mr-2"></i>Go to Home
+            </a>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Back to Home Button -->
+  <div class="container text-center mt-5 mb-4">
+    <a href="{% url 'main' %}" class="btn btn-outline-primary px-4 py-2" style="border-radius: 25px;">
+      <i class="fas fa-home mr-2"></i> Back to Home
+    </a>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Footer Section -->
+  <footer class="bg-gradient-dark text-white py-4 mt-5" style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);">
+    <div class="container">
+      <div class="row align-items-center">
+        <!-- Logo and Brand -->
+        <div class="col-md-4 text-center text-md-left mb-3 mb-md-0">
+          <div class="d-flex align-items-center justify-content-center justify-content-md-start">
+            <img src="{% static 'images/logo.jpeg' %}" alt="Logo" style="height: 35px; margin-right: 10px; border-radius: 50%;" />
+            <h6 class="mb-0 font-weight-bold">Student Study Portal</h6>
+          </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="col-md-4 text-center mb-3 mb-md-0">
+          <div class="d-flex justify-content-center flex-wrap">
+            <a href="{% url 'notes' %}" class="text-white mx-2 mb-1" style="text-decoration: none; transition: color 0.3s;">
+              <i class="fas fa-sticky-note"></i> Notes
+            </a>
+            <a href="{% url 'homework' %}" class="text-white mx-2 mb-1" style="text-decoration: none; transition: color 0.3s;">
+              <i class="fas fa-book"></i> Homework
+            </a>
+            <a href="{% url 'wikipedia' %}" class="text-white mx-2 mb-1" style="text-decoration: none; transition: color 0.3s;">
+              <i class="fab fa-wikipedia-w"></i> Wikipedia
+            </a>
+            <a href="{% url 'dictionary' %}" class="text-white mx-2 mb-1" style="text-decoration: none; transition: color 0.3s;">
+              <i class="fas fa-book-open"></i> Dictionary
+            </a>
+            <a href="{% url 'youtube' %}" class="text-white mx-2 mb-1" style="text-decoration: none; transition: color 0.3s;">
+              <i class="fab fa-youtube"></i> YouTube
+            </a>
+          </div>
+        </div>
+
+        <!-- Copyright -->
+        <div class="col-md-4 text-center text-md-right">
+          <small class="text-white-50">© 2025 Student Study Portal | All rights reserved.</small>
+        </div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html> 

@@ -1,0 +1,211 @@
+{% comment %} {% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Notes | Student Study Portal</title>
+  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="{% static 'css/main.css' %}" />
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+  <h2 class="text-center mb-4">📝 Your Notes</h2>
+
+  <!-- Notes List -->
+  {% if notes %}
+    {% for note in notes %}
+    <div class="card mb-4 shadow-sm">
+      <div class="card-header">
+        <h4 class="mb-0">{{ note.title }}</h4>
+      </div>
+      <div class="card-body">
+        <p>{{ note.description|truncatechars:250 }}</p>
+        <a href="{% url 'note-detail' note.id %}" class="btn btn-outline-primary">Read More</a>
+        <a href="{% url 'delete-note' note.id %}" class="btn btn-danger ml-2">Delete</a>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="text-muted text-center">You have no notes yet.</p>
+  {% endif %}
+</div>
+
+<!-- Create Note Form -->
+<div class="container mt-5">
+  <div class="card p-4 shadow-sm">
+    <h4 class="mb-3">✍️ Create a New Note</h4>
+    <form method="POST">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn btn-outline-success">Create</button>
+    </form>
+  </div>
+
+  <div class="text-center mt-3">
+    <a href="{% url 'main' %}" class="btn btn-outline-secondary">← Back to Dashboard</a>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html> {% endcomment %}
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Semester Notes | Study Portal</title>
+  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <style>
+    body {
+      background: linear-gradient(to right, #b4d4f0, #e2ecf6);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #333;
+    }
+
+    h1 {
+      font-weight: bold;
+      color: #1d4d7c;
+    }
+
+    .semester-section {
+      background-color: #efd5d5;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 40px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .semester-section h4 {
+      color: #0066cc;
+      margin-bottom: 20px;
+    }
+
+    .list-group-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #cecef0;
+      border: 1px solid #bccdde;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      transition: background-color 0.3s;
+    }
+
+    .list-group-item:hover {
+      background-color: #e6f0ff;
+    }
+
+    .pdf-link {
+      margin-left: auto;
+      min-width: 100px;
+    }
+
+    .btn-primary {
+      background-color: #007bff;
+      border-color: #007bff;
+    }
+
+    .btn-primary:hover {
+      background-color: #0056b3;
+    }
+
+    .btn-outline-secondary {
+      margin-top: 30px;
+      padding: 8px 20px;
+      font-weight: bold;
+      border-radius: 25px;
+    }
+
+    @media (max-width: 576px) {
+      .list-group-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .pdf-link {
+        margin-left: 0;
+        margin-top: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container mt-5 mb-5">
+  <h1 class="text-center mb-4">📚 Semester-wise Notes</h1>
+
+  <!-- Semester 5 -->
+  <div class="semester-section">
+    <h4>Semester 5</h4>
+    <ul class="list-group">
+      <li class="list-group-item">
+        <strong>Operating System Notes</strong>
+        <a href="{% static 'pdf/os -cpu scheduling .pdf' %}" target="_blank" class="btn btn-sm btn-primary pdf-link">View PDF</a>
+      </li>
+      <li class="list-group-item">
+        <strong>Database Notes</strong>
+        <a href="{% static 'pdf/database lecture -2 .pdf' %}" target="_blank" class="btn btn-sm btn-primary pdf-link">View PDF</a>
+      </li>
+      <li class="list-group-item">
+        <strong>Software Engineering Notes</strong>
+        <a href="{% static 'pdf/SE -final.pdf' %}" target="_blank" class="btn btn-sm btn-primary pdf-link">View PDF</a>
+      </li>
+      <li class="list-group-item">
+        <strong>TOC Notes</strong>
+        <a href="{% static 'pdf/toc -final.pdf' %}" target="_blank" class="btn btn-sm btn-primary pdf-link">View PDF</a>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Semester 4 -->
+  <div class="semester-section">
+    <h4>Semester 4</h4>
+    <ul class="list-group">
+      <li class="list-group-item">
+        <strong>DLD Notes</strong>
+        <a href="{% static 'pdf/mid-DLD.pdf' %}" target="_blank" class="btn btn-sm btn-primary pdf-link">View PDF</a>
+      </li>
+      <li class="list-group-item">
+        <strong>Algorithm Notes</strong>
+        <a href="{% static 'pdf/algo pdf.pdf' %}" target="_blank" class="btn btn-sm btn-primary pdf-link">View PDF</a>
+      </li>
+      <li class="list-group-item">
+        <strong>Numerical Methods Notes</strong>
+        <a href="{% static 'pdf/numerical.pdf' %}" target="_blank" class="btn btn-sm btn-primary pdf-link">View PDF</a>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Semester 3 -->
+  <div class="semester-section">
+    <h4>Semester 3</h4>
+    <ul class="list-group">
+      <li class="list-group-item">
+        <strong>Data Structures Notes</strong>
+        <a href="{% static 'pdf/DS-mid.pdf' %}" target="_blank" class="btn btn-sm btn-primary pdf-link">View PDF</a>
+      </li>
+      <li class="list-group-item">
+        <strong>Math (FB) Notes</strong>
+        <a href="{% static 'pdf/Math (FB).pdf' %}" target="_blank" class="btn btn-sm btn-primary pdf-link">View PDF</a>
+      </li>
+      <li class="list-group-item">
+        <strong>Math (NJ) Notes</strong>
+        <a href="{% static 'pdf/Math-Nj.pdf' %}" target="_blank" class="btn btn-sm btn-primary pdf-link">View PDF</a>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Back Button -->
+  <div class="text-center mt-4">
+    <a href="{% url 'main' %}" class="btn btn-outline-secondary">← Back to Dashboard</a>
+  </div>
+</div>
+
+</body>
+</html>

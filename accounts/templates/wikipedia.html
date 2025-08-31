@@ -1,0 +1,145 @@
+{% comment %} {% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wiki | Student Study Portal</title>
+  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+<body>
+
+  <section class="text-center container">
+    <h2>Search articles in Wikipedia</h2>
+    <p>Just enter the search query to obtain the results</p>
+    <b>Enter without any space</b>
+
+    <form method="POST">
+      {% csrf_token %}
+      <input class="btn btn-danger" type="submit" value="Submit" />
+    </form>
+
+    <br>
+
+    <div class="container">
+      <div class="content-section p-0 mt-5">
+        <a href="" class="p-0 m-0" target="_blank">
+          <div class="custom-header">
+            <h2>title</h2>
+            title
+            <h6>link</h6>
+          </div>
+        </a>
+
+        <hr class="p-0 m-0">
+        <p class="description m-5 p-5">
+          details
+        </p>
+        <hr>
+      </div>
+
+     <a href="{% url 'main' %}" class="back-link">←Back to Dashboard </a>
+    </div>
+  </section>
+
+</body>
+</html> {% endcomment %}
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Wiki | Student Study Portal</title>
+  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet"/>
+  <style>
+    body {
+      background-color: #f8f9fa;
+    }
+    .container {
+      max-width: 800px;
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      margin-top: 50px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    .wiki-item {
+      border-bottom: 1px solid #dee2e6;
+      padding: 15px 0;
+    }
+    .wiki-item h5 {
+      margin-bottom: 5px;
+    }
+    .wiki-item a {
+      text-decoration: none;
+      color: #007bff;
+    }
+    .wiki-item a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <section class="container text-center">
+    <h2>🔎 Wikipedia Search</h2>
+    <p class="text-muted">Type a topic (no space) and view summaries directly from Wikipedia</p>
+
+    <form id="searchForm" class="form-inline justify-content-center mt-4 mb-4">
+      <input type="text" id="searchInput" placeholder="Enter keyword" class="form-control mr-2" required>
+      <input type="submit" value="Submit" class="btn btn-danger">
+    </form>
+
+    <div id="results" class="text-left"></div>
+
+    <a href="{% url 'main' %}" class="btn btn-outline-dark mt-4">← Back to Dashboard</a>
+  </section>
+
+  <script>
+    document.getElementById("searchForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const query = document.getElementById("searchInput").value.trim();
+      const resultsContainer = document.getElementById("results");
+      resultsContainer.innerHTML = "";
+
+      if (!query) {
+        resultsContainer.innerHTML = "<p class='text-danger'>Please enter a search keyword.</p>";
+        return;
+      }
+
+      const apiUrl = `https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&list=search&srsearch=${query}`;
+
+      fetch(apiUrl)
+        .then(response => response.json())
+        .then(data => {
+          const results = data.query.search;
+
+          if (results.length === 0) {
+            resultsContainer.innerHTML = "<p class='text-warning'>No results found.</p>";
+            return;
+          }
+
+          results.forEach(item => {
+            const pageUrl = `https://en.wikipedia.org/?curid=${item.pageid}`;
+            const html = `
+              <div class="wiki-item">
+                <h5><a href="${pageUrl}" target="_blank">${item.title}</a></h5>
+                <p>${item.snippet}...</p>
+              </div>
+            `;
+            resultsContainer.innerHTML += html;
+          });
+        })
+        .catch(error => {
+          console.error("Error:", error);
+          resultsContainer.innerHTML = "<p class='text-danger'>Error fetching results. Try again.</p>";
+        });
+    });
+  </script>
+
+</body>
+</html>
+

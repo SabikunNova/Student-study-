@@ -1,0 +1,187 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>YouTube | Student Study Portal</title>
+  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet"/>
+  <style>
+  body {
+    background-color: #f9f9f9;
+  }
+  .card {
+    transition: 0.3s;
+    border-radius: 15px;
+  }
+  .card:hover {
+    transform: scale(1.01);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+  }
+  .video-thumbnail {
+    max-height: 200px;
+    object-fit: cover;
+    border-radius: 10px;
+  }
+  .btn-danger {
+    padding: 10px 25px;
+    font-weight: bold;
+  }
+  .semester-btn {
+    margin: 5px;
+  }
+</style>
+
+<section class="container my-5">
+  <div class="text-center mb-4">
+    <h2>🎓 Semester-wise YouTube Video Finder</h2>
+    <p class="lead">Click on a semester to view related course videos</p>
+  </div>
+
+  <div class="text-center mb-4">
+    <button class="btn btn-primary semester-btn" onclick="filterBySemester('1st')">1st Semester</button>
+    <button class="btn btn-secondary semester-btn" onclick="filterBySemester('2nd')">2nd Semester</button>
+    <button class="btn btn-success semester-btn" onclick="filterBySemester('3rd')">3rd Semester</button>
+    <button class="btn btn-info semester-btn" onclick="filterBySemester('4th')">4th Semester</button>
+  </div>
+
+  <div id="results"></div>
+
+  <div class="text-center">
+    <a href="{% url 'main' %}" class="btn btn-outline-dark mt-4">← Back to Dashboard</a>
+  </div>
+</section>
+
+<script>
+  const videos = [
+    {
+      semester: "1st",
+      title: "Discrete Mathematics",
+      channel: "Anisul Islam",
+      description: "Learn discrete math",
+      duration: "2:30:00",
+      views: "950K",
+      published: "2022-07-12",
+      thumbnail: "{% static 'images/discrete.jpg' %}",
+      link: "https://youtu.be/Uhr1DokOojs?si=TzJKZIcRj9u2_j_q"
+    },
+    {
+      semester: "1st",
+      title: "Python Full Course",
+      channel: "Apna College",
+      description: "Python basics and advanced topics",
+      duration: "3:45:00",
+      views: "1.8M",
+      published: "2023-03-10",
+      thumbnail: "{% static 'images/apna.jpg' %}",
+      link: "https://youtu.be/t2_Q2BRzeEE?si=fVI7gIo33N7c0oNG"
+    },
+    {
+      semester: "2nd",
+      title: "C Programming",
+      channel: "CodeWithHarry",
+      description: "C programming course",
+      duration: "5:00:00",
+      views: "3.2M",
+      published: "2022-01-01",
+      thumbnail: "{% static 'images/apna.jpg' %}",
+      link: "https://youtu.be/irqbmMNs2Bo"
+    },
+    {
+      semester: "2nd",
+      title: "Digital Logic Design",
+      channel: "Neso Academy",
+      description: "Full DLD course",
+      duration: "3:45:00",
+      views: "1.8M",
+      published: "2023-03-10",
+      thumbnail: "{% static 'images/neso.jpg' %}",
+      link: "https://youtu.be/I9N6v4CY0c4"
+    },
+    {
+      semester: "3rd",
+      title: "Operating System",
+      channel: "Gate Smashers",
+      description: "Complete OS course",
+      duration: "6:00:00",
+      views: "4.1M",
+      published: "2021-09-15",
+      thumbnail: "{% static 'images/gate.jpg' %}",
+      link: "https://youtu.be/bkSWJJZNgf8"
+    },
+    {
+      semester: "3rd",
+      title: "Microprocessor",
+      channel: "Neso Academy",
+      description: "Microprocessor explained",
+      duration: "6:00:00",
+      views: "4.1M",
+      published: "2021-09-15",
+      thumbnail: "{% static 'images/neso.jpg' %}",
+      link: "https://youtu.be/jte2S2iWRMI?si=wybDUH8KiKzU4wze"
+    },
+    {
+      semester: "4th",
+      title: "Machine Learning",
+      channel: "Gate Smashers",
+      description: "ML crash course",
+      duration: "6:00:00",
+      views: "4.1M",
+      published: "2021-09-15",
+      thumbnail: "{% static 'images/gate.jpg' %}",
+      link: "https://youtu.be/kz184QIO4ZQ?si=j4XLy7Qg3bQmlzau"
+    },
+    {
+      semester: "4th",
+      title: "Computer Graphics",
+      channel: "Gate Smashers",
+      description: "CG lectures",
+      duration: "6:00:00",
+      views: "4.1M",
+      published: "2021-09-15",
+      thumbnail: "{% static 'images/CGjpg.jpg' %}",
+      link: "https://youtu.be/NmMky9Pg8Yc?si=SDqeKKWHFi-Ef11p"
+    }
+  ];
+
+  function filterBySemester(semester) {
+    const resultsContainer = document.getElementById("results");
+    resultsContainer.innerHTML = "";
+
+    const filtered = videos.filter(video => video.semester === semester);
+
+    if (filtered.length === 0) {
+      resultsContainer.innerHTML = `<div class="alert alert-warning text-center">No videos found for ${semester} Semester</div>`;
+      return;
+    }
+
+    filtered.forEach(video => {
+      const card = `
+        <a href="${video.link}" target="_blank" style="text-decoration: none; color: inherit;">
+          <div class="card mb-4 shadow">
+            <div class="card-body">
+              <div class="row no-gutters">
+                <div class="col-md-5">
+                  <img src="${video.thumbnail}" alt="Video Thumbnail" class="img-fluid video-thumbnail">
+                </div>
+                <div class="col-md-7 pl-3">
+                  <h4 class="mb-1">${video.title}</h4>
+                  <h6 class="text-muted mb-2">🎥 <u>${video.channel}</u></h6>
+                  <p class="text-secondary">${video.description}</p>
+                  <div class="mt-2">
+                    <span class="badge badge-info">⏱ Duration: ${video.duration}</span>
+                    <span class="badge badge-success ml-2">👁 Views: ${video.views}</span>
+                    <span class="badge badge-secondary ml-2">📅 Published: ${video.published}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </a>
+      `;
+      resultsContainer.innerHTML += card;
+    });
+  }
+</script>
+</body>
+</html>
